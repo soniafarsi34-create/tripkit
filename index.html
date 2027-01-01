@@ -335,12 +335,16 @@ function renderLesson(){
 function answerLesson(index){
  if(answeredToday||!currentQuestion)return;
  const chosen=currentQuestion.choices[index],correct=chosen===currentQuestion.correct;
- $("lessonAnswers").querySelectorAll("button").forEach((b,i)=>{b.disabled=true;if(currentQuestion.choices[i]===currentQuestion.correct)b.classList.add("correct");else if(i===index)b.classList.add("wrong")});
+ $("lessonAnswers").querySelectorAll("button").forEach((b,i)=>{
+  if(currentQuestion.choices[i]===currentQuestion.correct){b.classList.add("correct");b.disabled=true}
+  else if(i===index){b.classList.add("wrong");b.disabled=true}
+ });
  if(correct){
+  $("lessonAnswers").querySelectorAll("button").forEach(b=>b.disabled=true);
   state.xp=(Number(state.xp)||0)+10;
   const last=state.lastLesson;
   const prev=new Date(today);prev.setDate(prev.getDate()-1);const yesterday=dateISO(prev);
-  state.streak=last===yesterday?(Number(state.streak)||0)+1:(Number(state.streak)||0===0?1:1);
+  state.streak=last===yesterday?(Number(state.streak)||0)+1:1;
   state.lessons=Array.isArray(state.lessons)?state.lessons:[];
   state.lessons.push({date:todayKey,lang:currentQuestion.lang,phrase:currentQuestion.prompt});
   state.lastLesson=todayKey;answeredToday=true;persist();
