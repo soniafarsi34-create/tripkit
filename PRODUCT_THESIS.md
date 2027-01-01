@@ -105,3 +105,41 @@ The working beta now includes a **Universal Plan Link** creator. It supports din
 This is deliberately **not described as live collaborative voting**: there is no cloud database, account system or server-side vote aggregation yet. Responses are sent manually (e.g. through WhatsApp). This avoids inventing a social network with fake users or pretending static-hosted data syncs across devices.
 
 The next validation step is to test whether an organiser can create a plan, send the link to two people, and receive responses with little friction. If that repeated loop works, a backend can add shared voting counts, identity, comments and group chat with moderation, reporting and blocking.
+
+
+## Competitive research and TRIPKIT Decide rationale — 1 January 2027
+
+### What already exists
+
+- **Partiful** already provides shareable event pages, RSVP, polls for multiple date/time options, reminders, guest pages, discovery and ticketing. It explicitly allows guests to RSVP from a link without installing the app. Source: https://partiful.com/ and App Store description https://apps.apple.com/us/app/partiful-party-invite-maker/id1662982304.
+- **Howbout** already combines shared group calendars, visibility into availability, group plans, RSVPs, reminders and group chat. Its own site claims 10M downloads and 200M plans added. Source: https://howbout.app/groups.
+- **Doodle** already solves group scheduling by letting an organiser propose multiple times and collect availability. Source: https://help.doodle.com/en/articles/9823082-introduction-to-group-poll.
+- **Timeleft** already matches strangers into small groups for dinners, coffee, drinks and walks. Its site claims more than 4M members across 200+ cities. It uses a personality quiz and handles venue/group logistics. Sources: https://timeleft.com/how-it-works/ and https://help.timeleft.com/hc/en-150/articles/28529250732444-What-is-Timeleft-and-How-Does-It-Work.
+- **Splitwise** already does group expense splitting, equal/unequal shares, debt simplification, offline and cloud sync. Source: https://www.splitwise.com/.
+- **Duolingo** is a useful retention reference, not an app to clone. In Q3 2026 its shareholder letter reported 64.9M daily active users and discussed product improvements that make the app more social and engaging. Source: https://www.sec.gov/Archives/edgar/data/1562088/000162828026069474/q3fy26duolingo9-30x26share.htm.
+
+### Why a generic all-in-one clone is a weak bet
+
+The categories above are already served by products with meaningful scale and complete feature sets. Simply combining invites, chat, travel search, expenses, swipes and streaks does not produce a defensible proposition; it creates a broad but shallow product competing with specialists.
+
+### The sharper product hypothesis
+
+TRIPKIT Decide focuses on one unresolved job: **turn a group idea into a feasible decision**. It gathers more than date votes: attendance confidence, personal budget ceiling, starting city and option preference. The result ranks options using a transparent consensus score and excludes a vote from a priced option when it exceeds that participant's stated maximum budget.
+
+This aims to bridge the gap between:
+- Doodle/Partiful-style availability polling;
+- Howbout-style group coordination;
+- Splitwise-style cost awareness;
+- TRIPKIT's travel/transport comparison.
+
+### Current implementation boundary
+
+The beta uses a two-way link protocol rather than pretending it has a cloud backend. The invite URL carries the plan. Each guest creates a reply URL carrying their answer. The organiser opens each reply link; the app imports it into local storage and recalculates the result. It works as a manual relay through WhatsApp/SMS/email, but it does not aggregate votes live across devices. The URL payload is readable to anyone with the link; users must not include sensitive information.
+
+### Flight search caveat
+
+Google says airlines decide the extent to which they participate in Google Flights, so absent listings can reflect coverage. Source: https://support.google.com/faqs/answer/2760166?hl=en. Ryanair's public MCP documentation describes read-only search tools for routes, connecting flights, cheapest one-way and round-trip flights and booking links: https://services-api.ryanair.com/mcp-server/docs. However, Ryanair's terms require a written licence for comparison sites accessing Ryanair price/flight/timetable data and prohibit unauthorised commercial automated extraction: https://www.ryanair.com/it/it/lp/informazioni-legali/termini-d-uso. The browser integration is experimental and needs end-to-end iOS/CORS testing and explicit permissions before commercial use.
+
+### How to validate before building a backend
+
+Run a small real-world pilot with at least 20 groups. Track invitation open rate, response-link return rate, median time to final decision, proportion of plans that happen, repeat organiser rate and guest referral rate. Interview groups where plans stall. Only then add live shared voting, accounts, chat and public discovery.
