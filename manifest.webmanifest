@@ -1,0 +1,14 @@
+{
+  "name": "TRIPKIT — Travel life, together",
+  "short_name": "TRIPKIT",
+  "description": "Organizza viaggi, confronta mezzi, risparmia e scopri attività locali.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f6f5ef",
+  "theme_color": "#164d3e",
+  "categories": ["travel", "lifestyle"],
+  "icons": [
+    {"src": "./icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable"}
+  ]
+}
