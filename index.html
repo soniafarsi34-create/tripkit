@@ -49,8 +49,11 @@
 </div></div>
 <div class="field"><label>Paese di destinazione</label><select id="arrCountry"><option value="">Ovunque</option><option value="es">Spagna</option><option value="gb">Regno Unito</option><option value="fr">Francia</option><option value="de">Germania</option><option value="pl">Polonia</option><option value="pt">Portogallo</option><option value="gr">Grecia</option><option value="ie">Irlanda</option><option value="ma">Marocco</option><option value="nl">Paesi Bassi</option></select></div>
 <div class="field"><label>Partenze dal</label><input id="fromDate" type="date"></div><div class="field"><label>Partenze fino al</label><input id="toDate" type="date"></div>
-<div class="field"><label>Prezzo massimo per tratta (€)</label><input id="maxPrice" type="number" min="1" value="60"></div><div class="field"><label>Orario</label><select id="timeWindow"><option value="">Qualsiasi</option><option value="06:00|12:00">Mattina</option><option value="12:00|18:00">Pomeriggio</option><option value="18:00|23:00">Sera</option></select></div>
+<div class="field"><label>Tipo viaggio</label><select id="tripMode"><option value="oneway">Sola andata</option><option value="roundtrip">Andata e ritorno</option></select></div><div class="field"><label>Prezzo massimo (€/persona)</label><input id="maxPrice" type="number" min="1" value="60"></div>
+<div class="field" id="returnFromWrap" hidden><label>Ritorno dal</label><input id="returnFrom" type="date"></div><div class="field" id="returnToWrap" hidden><label>Ritorno fino al</label><input id="returnTo" type="date"></div>
+<div class="field"><label>Orario di partenza</label><select id="timeWindow"><option value="">Qualsiasi</option><option value="06:00|12:00">Mattina</option><option value="12:00|18:00">Pomeriggio</option><option value="18:00|23:00">Sera</option></select></div>
 </div>
+<div class="field" style="margin-top:11px"><label>Aggiungi altri aeroporti (codici IATA separati da virgola)</label><input id="extraAirports" placeholder="Es. CRL, STN, DUB, KRK"><p class="hint">Per cercare anche fuori dall'elenco: inserisci i codici di tre lettere.</p></div>
 <div class="row"><button class="btn" id="searchAnywhere">Cerca tariffe Ryanair ↗</button><a class="btn white sm" href="https://www.ryanair.com/it/it/fare-finder" target="_blank" rel="noopener">Apri Fare Finder ufficiale</a></div>
 <p class="hint">Ricerca sperimentale tramite interfaccia pubblica documentata. Per ora mostra solo le offerte restituite dal servizio e non garantisce tutte le rotte. La prenotazione si conclude sempre con Ryanair.</p>
 </div>
@@ -108,8 +111,9 @@ const defaults={liked:[],crew:[],savedSearches:[],xp:0,lessons:[],lastLesson:"",
 let state=JSON.parse(JSON.stringify(defaults));
 try{const current=JSON.parse(localStorage.getItem(STORE)||"null");if(current&&typeof current==="object")state=Object.assign(state,current);else{const old=JSON.parse(localStorage.getItem("tripkit_3_beta")||"null");if(old){state=Object.assign(state,defaults,{legacyTrip:old.trip,legacyStops:old.stops,legacyWallet:old.wallet,legacyExpenses:old.expenses});localStorage.setItem(STORE,JSON.stringify(state))}}}catch(e){}
 const today=new Date(),dateISO=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"),todayKey=dateISO(today);
-["fromDate","toDate","routeDate","crewDate"].forEach(id=>{if($(id))$(id).value=todayKey});
+["fromDate","toDate","routeDate","crewDate","returnFrom","returnTo"].forEach(id=>{if($(id))$(id).value=todayKey});
 if($("toDate")){const d=new Date(today);d.setDate(d.getDate()+30);$("toDate").value=dateISO(d)}
+if($("returnFrom")){const d=new Date(today);d.setDate(d.getDate()+7);$("returnFrom").value=dateISO(d);$("returnTo").value=dateISO(d)}
 function persist(){try{localStorage.setItem(STORE,JSON.stringify(state))}catch(e){alert("Memoria locale piena. Esporta un backup e libera spazio.")}}
 function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 const eur=n=>new Intl.NumberFormat("it-IT",{style:"currency",currency:"EUR",maximumFractionDigits:2}).format(Number(n)||0);
@@ -218,21 +222,28 @@ function showFallback(origin,dest){
 }
 async function searchAnywhere(){
  const selected=[...document.querySelectorAll("#origins input:checked")].map(x=>x.value);
- if(!selected.length){alert("Seleziona almeno un aeroporto di partenza.");return}
+ const extras=($("extraAirports").value||"").toUpperCase().split(/[ ,;]+/).map(x=>x.trim()).filter(x=>/^[A-Z]{3}$/.test(x));
+ const airports=[...new Set([...selected,...extras])];
+ if(!airports.length){alert("Seleziona o inserisci almeno un aeroporto IATA.");return}
  const from=$("fromDate").value,to=$("toDate").value;
  if(!from||!to||to<from){alert("Controlla l'intervallo delle date.");return}
+ const roundTrip=$("tripMode").value==="roundtrip";
+ const returnFrom=$("returnFrom").value,returnTo=$("returnTo").value;
+ if(roundTrip&&(!returnFrom||!returnTo||returnTo<returnFrom)){alert("Inserisci un intervallo valido per il ritorno.");return}
  $("flightResults").innerHTML="";$("fallbackLinks").style.display="none";
  setStatus("Sto interrogando il servizio pubblico Ryanair. La ricerca può richiedere qualche secondo…");
  $("searchAnywhere").disabled=true;
  const time=$("timeWindow").value.split("|");
- const args={outboundDepartureDateFrom:from,outboundDepartureDateTo:to,departureIataCodes:selected.join(","),currency:"EUR",limit:40,pageNumber:0};
+ const args=roundTrip
+  ? {outboundDepartureDateFrom:from,outboundDepartureDateTo:to,inboundDepartureDateFrom:returnFrom,inboundDepartureDateTo:returnTo,departureAirportIataCodes:airports.join(","),currency:"EUR",limit:40,pageNumber:0}
+  : {outboundDepartureDateFrom:from,outboundDepartureDateTo:to,departureIataCodes:airports.join(","),currency:"EUR",limit:40,pageNumber:0};
  if($("arrCountry").value)args.arrivalCountryCodes=$("arrCountry").value;
- const max=Number($("maxPrice").value);if(max>0)args.priceValueTo=max;
+ const max=Number($("maxPrice").value);if(roundTrip&&max>0)args.priceValueTo=max;
  if(time.length===2){args.outboundDepartureTimeFrom=time[0];args.outboundDepartureTimeTo=time[1]}
  try{
-  const result=await mcpTool("pricing-get-cheapest-one-way-flight",args);
+  const result=await mcpTool(roundTrip?"pricing-get-cheapest-round-trip-flights":"pricing-get-cheapest-one-way-flight",args);
   setStatus("Risposta ricevuta dal servizio Ryanair. Controlla sempre prezzo e disponibilità prima di acquistare.","good");
-  renderMcpResult(result,"Offerte Ryanair");
+  renderMcpResult(result,roundTrip?"Offerte Ryanair andata e ritorno":"Offerte Ryanair");
   const txt=resultText(result);if(!txt&&!result.structuredContent)setStatus("La connessione è riuscita ma il servizio non ha esposto offerte leggibili in questa versione del browser. Usa il Fare Finder ufficiale.","alert");
  }catch(e){
   setStatus("Ricerca live non raggiungibile da questo browser: "+(String(e.message||e).includes("Failed to fetch")?"il sito può bloccare le richieste da pagine esterne (CORS).":"controlla la connessione o riprova.")+" Puoi comunque continuare direttamente su Ryanair. Non abbiamo inventato risultati.","alert");
@@ -241,6 +252,8 @@ async function searchAnywhere(){
  }
  $("searchAnywhere").disabled=false;
 }
+$("tripMode").onchange=()=>{const show=$("tripMode").value==="roundtrip";$("returnFromWrap").hidden=!show;$("returnToWrap").hidden=!show};
+$("tripMode").onchange();
 $("searchAnywhere").onclick=searchAnywhere;
 async function searchRoute(connections=false){
  const origin=$("routeOrigin").value.trim().toUpperCase(),destination=$("routeDestination").value.trim().toUpperCase(),date=$("routeDate").value;
