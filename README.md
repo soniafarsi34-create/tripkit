@@ -1,35 +1,27 @@
-# TRIPKIT — Travel life, together
+# TRIPKIT — Travel, thoughtfully.
 
-TRIPKIT è una Progressive Web App (PWA) mobile-first in versione beta, progettata per i viaggiatori che vogliono organizzare tappe, confrontare trasporti, risparmiare e trovare servizi locali.
+TRIPKIT è una Progressive Web App (PWA) mobile-first in versione beta, con dashboard di viaggio e strumenti per la vita in viaggio.
 
-## Funzioni incluse
+## Cosa puoi fare nella beta 3.0
+- **Trip HQ:** crea la scheda del viaggio, imposta date, budget, viaggiatori e aggiungi tappe.
+- **Checklist:** tieni traccia della preparazione alla partenza.
+- **Trasporti:** apri comparatori e operatori per verificare tratta, prezzi e disponibilità.
+- **Explore local:** cerca su Maps servizi come deposito bagagli, ristoranti, palestre, percorsi running, coworking e servizi pubblici.
+- **TripMates:** salva idee di attività e crea inviti condivisibili, con esportazione calendario.
+- **Budget:** registra spese, controlla il budget e calcola saldi teorici tra partecipanti.
+- **Travel wallet:** salva link e date, esporta/importa backup JSON.
+- **PWA:** installazione su iPhone/Android e caching offline di base.
 
-- **Trip HQ:** scheda del viaggio, budget, date, tappe e checklist.
-- **Trasporti:** accesso rapido a comparatori e operatori (senza tariffe inventate).
-- **Smart saving:** calcolo pass vs corse singole e collegamenti a offerte.
-- **TripMates:** idee di attività salvabili e inviti condivisibili.
-- **Nearby Radar:** ricerche su Maps e geolocalizzazione solo su richiesta.
-- **Travel Wallet:** link e promemoria locali, con backup JSON importabile/esportabile.
-- **Group expenses:** ripartizione teorica delle spese.
-- **PWA:** manifest, icona e service worker per installazione e caching offline di base.
-
-## Pubblicazione su GitHub Pages
-
-1. Apri **Settings → Pages** nel repository.
-2. In **Build and deployment**, seleziona **Source: GitHub Actions**.
-3. Il workflow `.github/workflows/pages.yml` pubblica automaticamente il sito a ogni push su `main`.
-4. Controlla **Actions** e attendi che il workflow risulti completato. L'indirizzo Pages comparirà anche in **Settings → Pages**.
+## Pubblicazione
+Il repository usa GitHub Actions per GitHub Pages tramite `.github/workflows/pages.yml`. Ogni push a `main` avvia una nuova pubblicazione.
 
 ## Installazione su iPhone
+Apri il sito HTTPS in Safari → Condividi → Aggiungi alla schermata Home.
 
-Apri l'indirizzo HTTPS del sito in Safari → **Condividi** → **Aggiungi alla schermata Home**.
+## Limiti reali della beta
+Non include account cloud, database sincronizzato, chat, feed pubblico, matching tra utenti reali, pagamenti, prenotazioni, prezzi/orari live o accordi commerciali. Le ricerche e le prenotazioni si completano sui siti degli operatori. Itinerari, spese, preferiti, inviti e wallet restano nel browser locale.
 
-## Limiti della versione beta
+Non salvare password, dati di pagamento, documenti o QR nominativi nel wallet: i dati locali non sono cifrati.
 
-Questa build non include account server, database condiviso, chat o matching live, feed pubblico, pagamenti, prenotazioni, prezzi/orari in tempo reale o partnership commerciali. I dati del viaggio rimangono nel browser del dispositivo. Gli inviti vengono condivisi manualmente. Le ricerche e le prenotazioni si completano sui siti degli operatori.
-
-Non inserire nel wallet password, numeri di pagamento, documenti d'identità, codici QR o biglietti nominativi: questa versione non cifra né sincronizza i dati.
-
-## Roadmap tecnica
-
-Per un lancio pubblico servono backend e autenticazione, database, moderazione e strumenti di segnalazione/blocco per le funzioni social, revisione GDPR/privacy e termini, contratti/API con operatori, analytics con consenso e test su iOS/Android.
+## Prossimi passi per il prodotto
+Backend e autenticazione, database sincronizzato, API/accordi con provider, moderazione e strumenti di blocco/segnalazione per il social, policy privacy/GDPR, analytics con consenso e test su dispositivi reali.
