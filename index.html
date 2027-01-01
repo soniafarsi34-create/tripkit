@@ -326,91 +326,88 @@ $("makeCrew").onclick=()=>{
  $("shareCrew").onclick=()=>shareText(text);
 };
 
-/* Universal shareable Plan Together. Invite payload travels in the URL fragment; responses are sent by the invited person through the share sheet. */
-let activePlan=null,incomingPlan=null;
+/* TRIPKIT DECIDE: two-way share links. Responses are imported by opening the returned link. */
+let activePlan=null,incomingPlan=null,lastReplyLink="";
 const planTemplates={
- dinner:{title:"Cena insieme",type:"Cena",city:"Firenze",time:"20:00",budget:25,options:["Venerdì sera","Sabato sera","Domenica a pranzo"],details:"Scegliamo un posto e prenotiamo dopo aver deciso."},
- aperitivo:{title:"Aperitivo",type:"Aperitivo",city:"Firenze",time:"19:00",budget:15,options:["Giovedì","Venerdì","Sabato"],details:"Un posto comodo in centro."},
- running:{title:"Running together",type:"Sport",city:"Firenze",time:"08:00",budget:0,options:["Lungarno","Parco delle Cascine","Centro storico"],details:"Ritmo tranquillo, tutti i livelli benvenuti."},
- daytrip:{title:"Gita in giornata",type:"Viaggio",city:"Da decidere",time:"09:00",budget:50,options:["Pisa","Bologna","Lucca"],details:"Scegliamo la destinazione e dividiamo il viaggio."},
- study:{title:"Study session",type:"Studio",city:"Biblioteca / coworking",time:"15:00",budget:5,options:["Martedì","Mercoledì","Giovedì"],details:"Sessione concentrata con pausa caffè."},
- workout:{title:"Workout together",type:"Sport",city:"Firenze",time:"18:00",budget:10,options:["Lunedì","Mercoledì","Venerdì"],details:"Verifichiamo la palestra e l'ingresso giornaliero."}
+ dinner:{title:"Cena insieme",type:"Cena",city:"Firenze",time:"20:00",budget:25,options:["Venerdì ore 20 | €25","Sabato ore 19 | €30","Domenica brunch | €22"],details:"Scegliamo il posto con più disponibilità e budget compatibile."},
+ aperitivo:{title:"Aperitivo",type:"Aperitivo",city:"Firenze",time:"19:00",budget:15,options:["Giovedì ore 19 | €12","Venerdì ore 19 | €15","Sabato ore 18 | €15"],details:"Un posto comodo da raggiungere per tutti."},
+ running:{title:"Running together",type:"Sport",city:"Firenze",time:"08:00",budget:0,options:["Lungarno | €0","Cascine | €0","Centro storico | €0"],details:"Ritmo tranquillo, tutti i livelli benvenuti."},
+ daytrip:{title:"Gita in giornata",type:"Viaggio",city:"Da decidere",time:"09:00",budget:50,options:["Pisa | €20","Bologna | €45","Lucca | €25"],details:"Scegliamo una meta raggiungibile per il gruppo."},
+ study:{title:"Study session",type:"Studio",city:"Firenze",time:"15:00",budget:5,options:["Martedì in biblioteca | €0","Mercoledì coworking | €5","Giovedì caffè | €5"],details:"Sessione concentrata e pausa insieme."},
+ workout:{title:"Workout together",type:"Sport",city:"Firenze",time:"18:00",budget:10,options:["Lunedì | €8","Mercoledì | €10","Venerdì | €10"],details:"Verifichiamo la palestra e l'ingresso giornaliero."}
 };
-function planEncode(obj){
- const bytes=new TextEncoder().encode(JSON.stringify(obj));let binary="";
- for(let i=0;i<bytes.length;i++)binary+=String.fromCharCode(bytes[i]);
- return btoa(binary).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/g,"");
-}
-function planDecode(encoded){
- const base=encoded.replace(/-/g,"+").replace(/_/g,"/");
- const binary=atob(base+"=".repeat((4-base.length%4)%4));
- const bytes=Uint8Array.from(binary,c=>c.charCodeAt(0));
- return JSON.parse(new TextDecoder().decode(bytes));
-}
-function makePlanLink(plan){
- const url=new URL(location.href);url.hash="plan="+planEncode(plan);return url.toString();
-}
+function planEncode(obj){const bytes=new TextEncoder().encode(JSON.stringify(obj));let binary="";for(let i=0;i<bytes.length;i++)binary+=String.fromCharCode(bytes[i]);return btoa(binary).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/g,"")}
+function planDecode(encoded){const base=encoded.replace(/-/g,"+").replace(/_/g,"/");const binary=atob(base+"=".repeat((4-base.length%4)%4));return JSON.parse(new TextDecoder().decode(Uint8Array.from(binary,c=>c.charCodeAt(0))))}
+function urlWithHash(key,payload){const url=new URL(location.href);url.hash=key+"="+planEncode(payload);return url.toString()}
+function cleanPlan(p){return {id:p.id,title:p.title,type:p.type,city:p.city,host:p.host,date:p.date,time:p.time,budget:Number(p.budget)||0,capacity:Number(p.capacity)||0,details:p.details,options:(p.options||[]).map((o,i)=>typeof o==="string"?{id:"o"+(i+1),label:o,price:null}:o),createdAt:p.createdAt}}
+function makePlanLink(plan){return urlWithHash("plan",cleanPlan(plan))}
+function makeReplyLink(plan,response){return urlWithHash("reply",{kind:"reply",plan:cleanPlan(plan),response})}
+function parseOptions(text){return text.split(/\r?\n/).map(x=>x.trim()).filter(Boolean).slice(0,10).map((line,i)=>{const parts=line.split("|"),label=(parts[0]||"").trim(),match=parts.slice(1).join("|").match(/[0-9]+(?:[,.][0-9]{1,2})?/);return {id:"o"+(i+1),label,price:match?Number(match[0].replace(",",".")):null}}).filter(x=>x.label)}
 function createPlanObject(){
- const options=$("planOptions").value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean).slice(0,12);
- const plan={id:"p"+Date.now().toString(36),title:$("planTitle").value.trim(),type:$("planType").value,city:$("planCity").value.trim(),host:$("planHost").value.trim()||"Organizzatore",date:$("planDate").value,time:$("planTime").value,budget:Number($("planBudget").value)||0,capacity:Number($("planCapacity").value)||0,details:$("planDetails").value.trim(),options,createdAt:new Date().toISOString()};
+ const options=parseOptions($("planOptions").value);
+ const plan={id:"p"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),title:$("planTitle").value.trim(),type:$("planType").value,city:$("planCity").value.trim(),host:$("planHost").value.trim()||"Organizzatore",date:$("planDate").value,time:$("planTime").value,budget:Number($("planBudget").value)||0,capacity:Number($("planCapacity").value)||0,details:$("planDetails").value.trim(),options,responses:[],createdAt:new Date().toISOString()};
  if(!plan.title||!plan.city){alert("Inserisci almeno titolo e città/luogo.");return null}
- if(plan.date&&plan.date<todayKey){if(!confirm("La data indicata è nel passato. Vuoi continuare?"))return null}
+ if(options.length<2){alert("Aggiungi almeno due opzioni, una per riga, per confrontarle.");return null}
+ if(plan.date&&plan.date<todayKey&&!confirm("La data indicata è nel passato. Vuoi continuare?"))return null;
  return plan;
 }
-function planText(p){
- return "TRIPKIT · "+p.title+"\n"+p.type+" · "+p.city+"\n"+(p.date||"Data da definire")+(p.time?" alle "+p.time:"")+"\n"+(p.budget?"Budget indicativo: "+eur(p.budget)+" a persona\n":"")+(p.capacity?"Posti: "+p.capacity+"\n":"")+(p.details?p.details+"\n":"")+(p.options.length?"Scegli tra: "+p.options.join(" / ")+"\n":"")+"Organizzato da "+p.host+".";
+function validResponseForOption(r,o){return r.voteId===o.id&&(r.status==="yes"||r.status==="maybe")&&(r.budgetLimit==null||o.price==null||o.price<=r.budgetLimit)}
+function tallyPlan(p){
+ const responses=p.responses||[];
+ return (p.options||[]).map(o=>{const yes=responses.filter(r=>r.status==="yes"&&validResponseForOption(r,o)).length;const maybe=responses.filter(r=>r.status==="maybe"&&validResponseForOption(r,o)).length;return {...o,yes,maybe,score:yes*3+maybe}}).sort((a,b)=>b.score-a.score||b.yes-a.yes);
+}
+function planText(p){return "TRIPKIT DECIDE · "+p.title+"\n"+p.type+" · "+p.city+"\n"+(p.date||"Data da definire")+(p.time?" · "+p.time:"")+"\n"+(p.budget?"Budget obiettivo: "+eur(p.budget)+" a persona\n":"")+(p.details?p.details+"\n":"")+"Opzioni: "+p.options.map(o=>o.label+(o.price!=null?" ("+eur(o.price)+")":"")).join(" / ")+"\nOrganizzato da "+p.host+"."}
+function renderDecisionBoard(p){
+ const responses=p.responses||[],tally=tallyPlan(p);$("responseCount").textContent=responses.length+" RISPOSTE";
+ $("decisionResults").innerHTML=tally.length?tally.map((o,i)=>{const max=Math.max(1,...tally.map(x=>x.score));return '<div class="decisionResult '+(i===0&&o.score>0?"decisionWinner":"")+'"><div class="decisionResultTop"><div><strong>'+(i===0&&o.score>0?"🏆 ":"")+esc(o.label)+'</strong><br><small>'+(o.price!=null?eur(o.price)+" · ":"")+"Sì "+o.yes+" · Forse "+o.maybe+'</small></div><span class="badge">'+o.score+" PUNTI</span></div><div class="scoreTrack"><span style="width:"+(o.score/max*100)+"%"></span></div></div>'}).join(""):'<div class="empty">Ancora nessuna opzione. Aggiungi almeno due proposte.</div>';
+ $("participantList").innerHTML=responses.length?'<div class="kicker" style="margin:9px 0 2px">CHI HA RISPOSTO</div>'+responses.map(r=>'<div class="responsePerson"><span><strong>'+esc(r.name)+'</strong><small>'+esc(r.departure||"Partenza non indicata")+(r.budgetLimit!=null?" · Budget max "+eur(r.budgetLimit):"")+(r.voteLabel?" · Preferisce "+esc(r.voteLabel):"")+'</small></span><span class="responseStatus '+(r.status==="maybe"?"maybe":r.status==="no"?"no":"")+'">'+(r.status==="yes"?"CI SONO":r.status==="maybe"?"FORSE":"NON POSSO")+'</span></div>').join(""):'';
 }
 function renderMyPlans(){
  const plans=Array.isArray(state.plans)?state.plans:[];
- $("myPlans").innerHTML=plans.length?plans.slice(0,20).map((p,i)=>'<div class="planSaved"><h4>'+esc(p.title)+'</h4><small>'+esc(p.type)+" · "+esc(p.city)+" · "+esc(p.date||"Data da definire")+'</small><div class="row"><button class="btn ghost sm" data-plan-open="'+esc(p.id)+'">Apri / condividi</button><button class="btn ghost sm" data-plan-del="'+esc(p.id)+'">Elimina</button></div></div>').join(""):'<div class="empty">Non hai ancora creato piani.</div>';
+ $("myPlans").innerHTML=plans.length?plans.slice(0,20).map(p=>'<div class="planSaved"><h4>'+esc(p.title)+'</h4><small>'+esc(p.type)+" · "+esc(p.city)+" · "+esc(p.date||"Data da definire")+" · "+((p.responses||[]).length)+" risposte"+'</small><div class="row"><button class="btn ghost sm" data-plan-open="'+esc(p.id)+'">Apri risultati</button><button class="btn ghost sm" data-plan-del="'+esc(p.id)+'">Elimina</button></div></div>').join(""):'<div class="empty">Non hai ancora creato piani.</div>';
  $("myPlans").querySelectorAll("[data-plan-del]").forEach(b=>b.onclick=()=>{state.plans=state.plans.filter(p=>p.id!==b.dataset.planDel);persist();renderMyPlans()});
  $("myPlans").querySelectorAll("[data-plan-open]").forEach(b=>b.onclick=()=>{const p=state.plans.find(x=>x.id===b.dataset.planOpen);if(p)showCreatedPlan(p)});
 }
-function showCreatedPlan(plan){
- activePlan=plan;$("createdPlanOutput").style.display="block";$("createdPlanTitle").textContent=plan.title;$("createdPlanSummary").textContent=plan.type+" · "+plan.city+" · "+(plan.date||"data da definire")+(plan.time?" alle "+plan.time:"")+(plan.budget?" · "+eur(plan.budget)+" a persona":"");
- $("createdPlanLink").value=makePlanLink(plan);
-}
-$("createPlan").onclick=()=>{
- const p=createPlanObject();if(!p)return;
- state.plans=[p,...(state.plans||[]).filter(x=>x.id!==p.id)].slice(0,20);persist();showCreatedPlan(p);renderMyPlans();
-};
+function showCreatedPlan(plan){activePlan=cleanPlan(plan);activePlan.responses=plan.responses||[];$("createdPlanOutput").hidden=false;$("createdPlanTitle").textContent=plan.title;$("createdPlanSummary").textContent=plan.type+" · "+plan.city+" · "+(plan.date||"data da definire")+(plan.time?" · "+plan.time:"")+(plan.budget?" · budget "+eur(plan.budget):"");$("createdPlanLink").value=makePlanLink(activePlan);renderDecisionBoard(activePlan)}
+$("createPlan").onclick=()=>{const p=createPlanObject();if(!p)return;state.plans=[p,...(state.plans||[]).filter(x=>x.id!==p.id)].slice(0,20);persist();showCreatedPlan(p);renderMyPlans()};
 $("clearPlanForm").onclick=()=>{["planTitle","planCity","planHost","planBudget","planCapacity","planDetails","planOptions"].forEach(id=>$(id).value="");$("planType").value="Viaggio";$("planDate").value=todayKey;$("planTime").value="19:30"};
-document.querySelectorAll("[data-template]").forEach(b=>b.onclick=()=>{
- const p=planTemplates[b.dataset.template];if(!p)return;
- $("planTitle").value=p.title;$("planType").value=p.type;$("planCity").value=p.city;$("planTime").value=p.time;$("planBudget").value=p.budget;$("planOptions").value=p.options.join("\n");$("planDetails").value=p.details;$("plans").scrollIntoView({behavior:"smooth"});
-});
+document.querySelectorAll("[data-template]").forEach(b=>b.onclick=()=>{const p=planTemplates[b.dataset.template];if(!p)return;$("planTitle").value=p.title;$("planType").value=p.type;$("planCity").value=p.city;$("planTime").value=p.time;$("planBudget").value=p.budget;$("planOptions").value=p.options.join("\n");$("planDetails").value=p.details;$("plans").scrollIntoView({behavior:"smooth"})});
 $("copyPlanLink").onclick=()=>{if(!activePlan)return;const value=$("createdPlanLink").value;if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(value).then(()=>alert("Link copiato.")).catch(()=>prompt("Copia il link:",value));else prompt("Copia il link:",value)};
 $("sharePlanLink").onclick=()=>{if(activePlan)shareText(makePlanLink(activePlan)+"\n\n"+planText(activePlan))};
-$("planCalendar").onclick=()=>{
- if(!activePlan||!activePlan.date){alert("Per creare l'evento, inserisci una data.");return}
- const p=activePlan,day=p.date.replace(/-/g,""),time=(p.time||"19:00").replace(":","")+"00",ics=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//TRIPKIT//Plan Together//IT","BEGIN:VEVENT","DTSTART:"+day+"T"+time,"SUMMARY:"+p.title.replace(/[,;]/g," "),"LOCATION:"+p.city.replace(/[,;]/g," "),"DESCRIPTION:"+p.details.replace(/\n/g,"\\n"),"END:VEVENT","END:VCALENDAR"].join("\r\n");
- const blob=new Blob([ics],{type:"text/calendar;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="tripkit-plan.ics";a.click();setTimeout(()=>URL.revokeObjectURL(url),1200);
-};
+$("planCalendar").onclick=()=>{if(!activePlan||!activePlan.date){alert("Per creare l'evento, inserisci una data.");return}const p=activePlan,day=p.date.replace(/-/g,""),time=(p.time||"19:00").replace(":","")+"00",ics=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//TRIPKIT//Plan Together//IT","BEGIN:VEVENT","DTSTART:"+day+"T"+time,"SUMMARY:"+p.title.replace(/[,;]/g," "),"LOCATION:"+p.city.replace(/[,;]/g," "),"DESCRIPTION:"+p.details.replace(/\n/g,"\\n"),"END:VEVENT","END:VCALENDAR"].join("\r\n");const blob=new Blob([ics],{type:"text/calendar;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="tripkit-plan.ics";a.click();setTimeout(()=>URL.revokeObjectURL(url),1200)};
 function showIncomingPlan(p){
- incomingPlan=p;
- $("incomingPlan").className="planIncoming";
- $("incomingPlan").innerHTML='<div class="kicker">INVITO RICEVUTO</div><h3 style="font-size:20px;margin:6px 0">'+esc(p.title)+'</h3><div class="planMeta"><span>'+esc(p.type)+'</span><span>📍 '+esc(p.city)+'</span>'+(p.date?'<span>📅 '+esc(p.date)+'</span>':"")+(p.time?'<span>🕒 '+esc(p.time)+'</span>':"")+(p.budget?'<span>€ '+esc(p.budget)+' / persona</span>':"")+'</div>'+(p.details?'<p class="hint">'+esc(p.details)+'</p>':"")+(p.options&&p.options.length?'<div class="kicker" style="margin-top:12px">SONDAGGIO / SCEGLI UNA PROPOSTA</div><div class="pollChoices">'+p.options.map((x,i)=>'<label class="pollChoice"><input type="radio" name="planVote" value="'+i+'"> '+esc(x)+'</label>').join("")+'</div>':"")+'<p class="hint">Organizzato da '+esc(p.host||"un amico")+'. Invia la risposta all’organizzatore tramite il menu Condividi.</p>';
- $("incomingControls").hidden=false;
- $("responseVote").innerHTML='<option value="">Nessuna preferenza</option>'+(p.options||[]).map((x,i)=>'<option value="'+i+'">'+esc(x)+'</option>').join("");
+ incomingPlan=p;$("incomingPlan").className="planIncoming";
+ $("incomingPlan").innerHTML='<div class="kicker">INVITO RICEVUTO</div><h3 style="font-size:20px;margin:6px 0">'+esc(p.title)+'</h3><div class="planMeta"><span>'+esc(p.type)+'</span><span>📍 '+esc(p.city)+'</span>'+(p.date?'<span>📅 '+esc(p.date)+'</span>':"")+(p.time?'<span>🕒 '+esc(p.time)+'</span>':"")+(p.budget?'<span>Budget '+eur(p.budget)+'</span>':"")+'</div>'+(p.details?'<p class="hint">'+esc(p.details)+'</p>':"")+'<div class="pollChoices">'+(p.options||[]).map(o=>'<div class="pollChoice"><span>'+esc(o.label)+(o.price!=null?" · "+eur(o.price):"")+'</span></div>').join("")+'</div><p class="hint">Organizzato da '+esc(p.host||"un amico")+'. Indica disponibilità e vincoli: il link risposta tornerà all'organizzatore.</p>';
+ $("incomingControls").hidden=false;$("responseLinkOutput").hidden=true;
+ $("responseVote").innerHTML='<option value="">Nessuna preferenza</option>'+(p.options||[]).map(o=>'<option value="'+esc(o.id)+'">'+esc(o.label)+(o.price!=null?" · "+eur(o.price):"")+'</option>').join("");
+ $("responseHint").textContent="La tua risposta con budget, partenza e preferenza sarà inserita nel link da rimandare all'organizzatore.";
  $("sendPlanResponse").onclick=()=>{
-  const attendance=document.querySelector('input[name="rsvp"]:checked')?.value||"Ci sono";
-  const voteIndex=$("responseVote").value;const vote=voteIndex!==""&&p.options? p.options[Number(voteIndex)]:"Nessuna preferenza";
-  const name=$("responseName").value.trim()||"Un partecipante";
-  shareText("RISPOSTA TRIPKIT · "+p.title+"\nDa: "+name+"\nRisposta: "+attendance+"\nPreferenza: "+vote+"\nPiano: "+p.city+" · "+(p.date||"data da definire")+" "+(p.time||"")+"\n"+makePlanLink(p));
+  const status=document.querySelector('input[name="rsvp"]:checked')?.value||"yes",voteId=$("responseVote").value,chosen=(p.options||[]).find(o=>o.id===voteId),budgetRaw=$("responseBudget").value,budgetLimit=budgetRaw===""?null:Number(budgetRaw);
+  if(budgetLimit!=null&&(!Number.isFinite(budgetLimit)||budgetLimit<0)){alert("Inserisci un budget valido.");return}
+  if(chosen&&budgetLimit!=null&&chosen.price!=null&&chosen.price>budgetLimit&&status!=="no"&&!confirm("Questa opzione supera il tuo budget massimo. Vuoi inviare comunque la preferenza?"))return;
+  const response={id:"r"+Date.now().toString(36)+Math.random().toString(36).slice(2,5),name:$("responseName").value.trim()||"Un partecipante",status,budgetLimit,departure:$("responseOrigin").value.trim(),voteId,voteLabel:chosen?chosen.label:"",createdAt:new Date().toISOString()};
+  lastReplyLink=makeReplyLink(p,response);$("responseLink").value=lastReplyLink;$("responseLinkOutput").hidden=false;$("responseHint").textContent="Risposta pronta. Rimanda questo link all'organizzatore: aprendolo, la tua risposta verrà importata nel conteggio.";
  };
- $("saveIncomingPlan").onclick=()=>{
-  if(!state.plans.some(x=>x.id===p.id)){state.plans=[p,...(state.plans||[])].slice(0,20);persist();renderMyPlans()}
-  alert("Piano salvato nei tuoi piani.");
- };
+ $("copyResponseLink").onclick=()=>{const v=$("responseLink").value;if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(v).then(()=>alert("Link risposta copiato."),()=>prompt("Copia il link:",v));else prompt("Copia il link:",v)};
+ $("shareResponseLink").onclick=()=>{if(lastReplyLink)shareText("La mia risposta a "+p.title+"\nApri questo link per importarla:\n"+lastReplyLink)};
+ $("saveIncomingPlan").onclick=()=>{const existing=state.plans.find(x=>x.id===p.id);if(!existing){state.plans=[{...cleanPlan(p),responses:[]},...(state.plans||[])].slice(0,20);persist();renderMyPlans()}alert("Piano salvato nei tuoi piani.")};
 }
+function importReply(payload){
+ const p=cleanPlan(payload.plan),r=payload.response;if(!p||!r||!r.id||!r.name||!["yes","maybe","no"].includes(r.status))throw new Error("Risposta non valida");
+ const existing=state.plans.find(x=>x.id===p.id),target=existing||{...p,responses:[]};if(!Array.isArray(target.responses))target.responses=[];
+ const response={...r,budgetLimit:r.budgetLimit===""?null:r.budgetLimit},duplicate=target.responses.findIndex(x=>String(x.name).trim().toLowerCase()===String(response.name).trim().toLowerCase());
+ if(duplicate>=0)target.responses[duplicate]=response;else target.responses.push(response);
+ if(!existing)state.plans=[target,...(state.plans||[])].slice(0,20);
+ persist();renderMyPlans();showCreatedPlan(target);$("replyImported").hidden=false;$("replyImported").textContent="Risposta importata: "+response.name+" · "+(response.status==="yes"?"Ci sono":response.status==="maybe"?"Forse":"Non posso")+". I risultati sono stati aggiornati.";
+}
+$("copyDecisionSummary").onclick=()=>{if(!activePlan)return;const tally=tallyPlan(activePlan);shareText("TRIPKIT DECIDE · "+activePlan.title+"\n"+tally.map((o,i)=>(i+1)+". "+o.label+" — "+o.score+" punti (sì "+o.yes+", forse "+o.maybe+")").join("\n")+"\nRisposte: "+(activePlan.responses||[]).length)};
+$("shareDecisionSummary").onclick=()=>{if(!activePlan)return;const tally=tallyPlan(activePlan);shareText("Risultato TRIPKIT · "+activePlan.title+"\n"+tally.map((o,i)=>(i+1)+". "+o.label+" — "+o.score+" punti").join("\n")+"\n"+(activePlan.responses||[]).length+" risposte")};
 function loadIncomingPlan(){
- const match=location.hash.match(/^#plan=(.+)$/);
- if(!match)return;
- try{const p=planDecode(match[1]);if(!p||!p.title||!p.city||!p.id)throw Error("Invalid plan");showIncomingPlan(p);setTimeout(()=>$("plans").scrollIntoView({behavior:"smooth"}),300)}
- catch(e){$("incomingPlan").textContent="Questo link di invito non è valido o è stato modificato."}
+ const hash=location.hash,replyMatch=hash.match(/^#reply=(.+)$/),planMatch=hash.match(/^#plan=(.+)$/);
+ if(replyMatch){try{const payload=planDecode(replyMatch[1]);if(payload.kind!=="reply")throw Error("Invalid reply");$("incomingControls").hidden=true;importReply(payload);$("plans").scrollIntoView({behavior:"smooth"})}catch(e){$("incomingPlan").textContent="Questo link risposta non è valido o è stato modificato."}return}
+ if(planMatch){try{const p=planDecode(planMatch[1]);if(!p||!p.title||!p.city||!p.id)throw Error("Invalid plan");p.options=(p.options||[]).map((o,i)=>typeof o==="string"?{id:"o"+(i+1),label:o,price:null}:o);showIncomingPlan(p);setTimeout(()=>$("plans").scrollIntoView({behavior:"smooth"}),300)}catch(e){$("incomingPlan").textContent="Questo invito non è valido o è stato modificato."}}
 }
 renderMyPlans();loadIncomingPlan();
-
 /* Daily phrase quiz — local progress only, one XP lesson per day. */
 const lessons={
  en:[["Dov'è il gate?","Where is the gate?","Where is my hotel?","How much is it?","What time is it?","AIRPORT"],["Posso avere dell'acqua?","Can I have some water?","Can I see the menu?","Where is the station?","I need a taxi.","BASICS"],["A che ora parte il treno?","What time does the train leave?","Where is platform one?","I missed the bus.","Is this seat free?","TRANSPORT"],["Ho una prenotazione.","I have a reservation.","I need a receipt.","Can I pay by card?","Where is the exit?","HOTEL"],["Quanto costa?","How much does it cost?","Can I have the bill?","Is breakfast included?","I am allergic to nuts.","FOOD"]],
