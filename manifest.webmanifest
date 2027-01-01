@@ -1,12 +1,12 @@
 {
-  "name": "TRIPKIT — Travel, thoughtfully.",
+  "name": "TRIPKIT — Find your way out.",
   "short_name": "TRIPKIT",
   "description": "Un unico spazio per pianificare, organizzare e vivere meglio i tuoi viaggi.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "background_color": "#f5f4ee",
-  "theme_color": "#172c27",
+  "theme_color": "#122b26",
   "categories": ["travel", "lifestyle"],
   "icons": [
     {"src": "./icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable"}
