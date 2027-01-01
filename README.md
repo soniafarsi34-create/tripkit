@@ -18,6 +18,10 @@ Il repository usa GitHub Actions per GitHub Pages tramite `.github/workflows/pag
 ## Installazione su iPhone
 Apri il sito HTTPS in Safari → Condividi → Aggiungi alla schermata Home.
 
+## Ricerca prodotto e differenziazione
+
+Vedi [PRODUCT_THESIS.md](./PRODUCT_THESIS.md) per i competitor, il gap da testare, i limiti di licenza/API e la roadmap.
+
 ## Limiti reali della beta
 Non include account cloud, database sincronizzato, chat, feed pubblico, matching tra utenti reali, pagamenti, prenotazioni, prezzi/orari live o accordi commerciali. Le ricerche e le prenotazioni si completano sui siti degli operatori. Itinerari, spese, preferiti, inviti e wallet restano nel browser locale.
 
