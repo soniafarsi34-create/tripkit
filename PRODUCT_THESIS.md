@@ -96,3 +96,12 @@ Only build cloud accounts, chat and public matching after the small test shows r
 4. Add daily phrase lessons and streaks; later build richer language content if people return.
 5. Obtain API/data licensing and partner agreements before monetising flight data or selling bookings.
 
+
+
+## TRIPKIT Together 5.0 — New build
+
+The working beta now includes a **Universal Plan Link** creator. It supports dinners, aperitivi, running, day trips, study sessions, workouts and free-form plans. Organisers can include date/time, city, indicative budget, capacity and a newline-separated list of poll choices. The app creates a self-contained URL fragment carrying the plan. Invitees can open the same plan and share an RSVP and selected poll option back to the organiser via the device share sheet.
+
+This is deliberately **not described as live collaborative voting**: there is no cloud database, account system or server-side vote aggregation yet. Responses are sent manually (e.g. through WhatsApp). This avoids inventing a social network with fake users or pretending static-hosted data syncs across devices.
+
+The next validation step is to test whether an organiser can create a plan, send the link to two people, and receive responses with little friction. If that repeated loop works, a backend can add shared voting counts, identity, comments and group chat with moderation, reporting and blocking.
