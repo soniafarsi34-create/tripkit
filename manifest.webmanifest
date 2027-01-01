@@ -1,13 +1,13 @@
 {
-  "name": "TRIPKIT — Plan together. Travel further.",
+  "name": "TRIPKIT Decide — Make plans happen",
   "short_name": "TRIPKIT",
-  "description": "Un unico spazio per pianificare, organizzare e vivere meglio i tuoi viaggi.",
+  "description": "Organizza i gruppi, raccogli vincoli e preferenze, confronta opzioni e decidi insieme.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#f5f4ee",
+  "background_color": "#f5f4ed",
   "theme_color": "#122b26",
-  "categories": ["travel", "lifestyle"],
+  "categories": ["travel", "lifestyle", "social"],
   "icons": [
     {"src": "./icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable"}
   ]
