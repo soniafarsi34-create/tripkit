@@ -133,7 +133,28 @@ const $=id=>document.getElementById(id);
 const STORE="tripkit_3_beta";
 const defaultState={trip:null,stops:[],expenses:[],wallet:[],liked:[],meets:[],checks:{}};
 let state=JSON.parse(JSON.stringify(defaultState));
-try{const saved=JSON.parse(localStorage.getItem(STORE)||"null");if(saved&&typeof saved==="object")state=Object.assign(state,saved)}catch(e){}
+let hasV3=false;
+try{const saved=JSON.parse(localStorage.getItem(STORE)||"null");if(saved&&typeof saved==="object"){state=Object.assign(state,saved);hasV3=true}}catch(e){}
+if(!hasV3){
+ try{
+  const legacy=JSON.parse(localStorage.getItem("tripkit_v1")||"null");
+  if(legacy&&typeof legacy==="object"){
+   if(legacy.trip){
+    const t=legacy.trip;
+    const migrated={from:t.origin||t.from||"Firenze",to:t.destination||t.to||"",start:t.start||"",end:t.end||"",budget:Number(t.budget)||0,people:Number(t.people)||1};
+    state.trip=migrated.to?migrated:null;
+   }
+   if(Array.isArray(legacy.stops))state.stops=legacy.stops.map((s,i)=>({id:s.id||Date.now()+i,name:s.name||s.title||"Tappa",date:s.date||"",time:s.time||"",place:s.place||""}));
+   if(Array.isArray(legacy.expenses))state.expenses=legacy.expenses.map(e=>({name:e.name||"Spesa",amount:Number(e.amount)||0,category:e.category||"Altro",payer:e.payer||"Io",created:e.created||Date.now()}));
+   if(Array.isArray(legacy.wallet))state.wallet=legacy.wallet.map(w=>({name:w.name||w.title||"Elemento",date:w.date||"",type:w.type||"Altro",url:w.url||""}));
+   if(Array.isArray(legacy.liked))state.liked=legacy.liked.map(x=>({title:x.title||x.name||"Attività",emoji:x.emoji||"✦",city:x.city||"In viaggio"}));
+   if(Array.isArray(legacy.meets))state.meets=legacy.meets;
+   const oldChecks=JSON.parse(localStorage.getItem("tkchecks")||"{}");
+   state.checks={tickets:!!oldChecks.ticket,transfer:!!oldChecks.airport,bags:!!oldChecks.bag,offline:!!oldChecks.offline};
+   localStorage.setItem(STORE,JSON.stringify(state));
+  }
+ }catch(e){}
+}
 const today=new Date();
 const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
 ["tripStart","stopDate","routeDate","meetDate","walletDate"].forEach(id=>{if($(id))$(id).value=iso(today)});
