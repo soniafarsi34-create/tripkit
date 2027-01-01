@@ -1,15 +1,25 @@
-# TRIPKIT 4.0 — Find your way out.
+# TRIPKIT Together 5.0 — Find your way out.
 
-TRIPKIT è una Progressive Web App (PWA) mobile-first che unisce scoperta di voli low-cost, pianificazione del viaggio, social travel e micro-apprendimento linguistico.
+TRIPKIT è una Progressive Web App (PWA) mobile-first che unisce scoperta di voli low-cost, piani social condivisibili e micro-apprendimento.
 
-## Funzioni della beta 4.0
+## Funzioni della beta 5.0
 
-- **Fly Radar:** ricerca sperimentale di voli Ryanair flessibile da più aeroporti, con intervalli di date, ricerca diretta e tentativi di ricerca di coincidenze. È previsto un fallback al Fare Finder ufficiale se la chiamata dal browser è bloccata.
+- **Fly Radar:** ricerca sperimentale di voli Ryanair flessibile da più aeroporti, con intervalli di date, andata/ritorno, ricerca diretta e tentativi di ricerca di coincidenze. È previsto un fallback al Fare Finder ufficiale se la chiamata dal browser è bloccata.
 - **True Cost:** calcolo del costo porta-a-porta: volo, transfer per aeroporto, bagagli, posto, trasporto locale ed extra.
+- **Plan Together:** crea un piano universale (cena, gita, sport, studio, viaggio), genera un link condivisibile con opzioni di voto e permette agli invitati di inviare la propria risposta tramite il menu Condividi/WhatsApp.
 - **Travel Crew:** idee di attività in stile swipe e card di viaggio condivisibili.
 - **Daily XP:** mini-quiz quotidiano di frasi di viaggio in cinque lingue, con XP e streak locali.
 - **Your Space:** preferiti, esportazione e importazione backup JSON.
 - **PWA:** manifest, service worker e installazione dalla schermata Home.
+
+## Come funziona Plan Together
+
+1. Compila titolo, città, data, budget e dettagli.
+2. Aggiungi eventuali opzioni su cui vuoi far votare il gruppo.
+3. Crea il link: i dettagli del piano sono incorporati nell'URL.
+4. Invia il link. L'invitato apre il piano, seleziona la risposta e la condivide con l'organizzatore tramite WhatsApp o il menu Condividi.
+
+**Limite attuale:** non esiste ancora un server che raccolga e sommi i voti automaticamente. Le risposte sono condivise manualmente; non ci sono account, chat o matching pubblico. Per la sincronizzazione live occorre aggiungere un backend e una base dati.
 
 ## Avvertenze sui voli
 
@@ -35,8 +45,8 @@ Non salvare password, dati di pagamento, documenti o codici QR nel wallet/backup
 
 1. Verificare chiamate live Ryanair su Safari iOS e Android, CORS e formati di risposta.
 2. Chiarire la licenza per uso commerciale dei dati e dei link.
-3. Misurare ricerche, click verso Ryanair, crew card condivise e ritorno alla lezione quotidiana.
-4. Solo dopo validazione costruire backend, account, chat, matching e strumenti di moderazione/segnalazione.
+3. Misurare creazione piani, inviti condivisi, risposte ricevute e ritorno alle lezioni quotidiane.
+4. Solo dopo validazione costruire backend, account, chat, votazioni aggregate live e strumenti di moderazione/segnalazione.
 5. Integrare fonti autorizzate per transfer aeroportuali e costi extra.
 
 ## Product research
