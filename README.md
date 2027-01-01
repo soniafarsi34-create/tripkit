@@ -1,54 +1,67 @@
-# TRIPKIT Together 5.0 — Find your way out.
+# TRIPKIT Decide 6.0 — Make plans happen
 
-TRIPKIT è una Progressive Web App (PWA) mobile-first che unisce scoperta di voli low-cost, piani social condivisibili e micro-apprendimento.
+TRIPKIT è una Progressive Web App (PWA) mobile-first. Il prodotto ruota intorno a un problema quotidiano: i gruppi fanno fatica a trasformare un'idea in una decisione concreta.
 
-## Funzioni della beta 5.0
+## La nuova funzione principale: TRIPKIT Decide
 
-- **Fly Radar:** ricerca sperimentale di voli Ryanair flessibile da più aeroporti, con intervalli di date, andata/ritorno, ricerca diretta e tentativi di ricerca di coincidenze. È previsto un fallback al Fare Finder ufficiale se la chiamata dal browser è bloccata.
+Crea un piano per viaggi, cene, weekend, sport, studio, eventi e attività. Gli invitati non devono installare l'app.
+
+1. L'organizzatore inserisce titolo, città, data, budget, dettagli e almeno due opzioni.
+2. Condivide un link d'invito.
+3. Ogni partecipante indica se può esserci, il budget massimo, la città di partenza e l'opzione preferita.
+4. TRIPKIT genera un link risposta che la persona rimanda all'organizzatore tramite WhatsApp, SMS o email.
+5. Quando l'organizzatore apre il link risposta, la risposta viene importata nel piano e aggiorna la classifica.
+
+### Come viene calcolato il consenso
+
+- "Ci sono" vale 3 punti sull'opzione scelta.
+- "Forse" vale 1 punto sull'opzione scelta.
+- "Non posso" non aggiunge punti.
+- Se il prezzo dell'opzione supera il budget massimo dichiarato, quel voto non contribuisce al punteggio di quell'opzione.
+- Le risposte con lo stesso nickname aggiornano la risposta precedente, invece di duplicarla.
+
+**Importante:** questo è un flusso di link bidirezionali, non una votazione cloud live. L'organizzatore importa le risposte aprendo i link ricevuti. Non ci sono ancora account, database sincronizzato, chat o matching pubblico.
+
+## Altre funzioni
+
+- **Fly Radar:** ricerca sperimentale di voli Ryanair flessibile da più aeroporti, con intervalli di date, andata/ritorno, ricerca diretta e tentativi di ricerca di coincidenze. Se la chiamata dal browser è bloccata, la beta rimanda al Fare Finder ufficiale.
 - **True Cost:** calcolo del costo porta-a-porta: volo, transfer per aeroporto, bagagli, posto, trasporto locale ed extra.
-- **Plan Together:** crea un piano universale (cena, gita, sport, studio, viaggio), genera un link condivisibile con opzioni di voto e permette agli invitati di inviare la propria risposta tramite il menu Condividi/WhatsApp.
 - **Travel Crew:** idee di attività in stile swipe e card di viaggio condivisibili.
 - **Daily XP:** mini-quiz quotidiano di frasi di viaggio in cinque lingue, con XP e streak locali.
 - **Your Space:** preferiti, esportazione e importazione backup JSON.
 - **PWA:** manifest, service worker e installazione dalla schermata Home.
 
-## Come funziona Plan Together
-
-1. Compila titolo, città, data, budget e dettagli.
-2. Aggiungi eventuali opzioni su cui vuoi far votare il gruppo.
-3. Crea il link: i dettagli del piano sono incorporati nell'URL.
-4. Invia il link. L'invitato apre il piano, seleziona la risposta e la condivide con l'organizzatore tramite WhatsApp o il menu Condividi.
-
-**Limite attuale:** non esiste ancora un server che raccolga e sommi i voti automaticamente. Le risposte sono condivise manualmente; non ci sono account, chat o matching pubblico. Per la sincronizzazione live occorre aggiungere un backend e una base dati.
-
 ## Avvertenze sui voli
 
 La documentazione pubblica del server MCP Ryanair descrive un servizio read-only per rotte, tariffe, voli diretti, coincidenze e link alla prenotazione. La chiamata dal browser può però essere bloccata da CORS o da cambiamenti del servizio; la beta non è ancora stata verificata end-to-end su iPhone. In caso di errore, TRIPKIT rimanda alla ricerca ufficiale Ryanair e non inventa risultati.
 
-Ryanair stabilisce nei propri termini che la vendita dei suoi voli avviene sul proprio sito e che i siti di comparazione possono richiedere una licenza scritta per accedere ai dati di prezzo, orario e volo. Prima di ogni uso commerciale del servizio o redistribuzione dei dati va verificato il permesso/licenza applicabile. TRIPKIT non vende biglietti, non prenota e non è affiliata a Ryanair.
+Ryanair stabilisce nei propri termini che i siti di comparazione possono richiedere una licenza scritta per accedere ai dati di prezzo, orario e volo; l'estrazione automatizzata commerciale senza autorizzazione è vietata. Prima di ogni uso commerciale del servizio o redistribuzione dei dati va verificato il permesso/licenza applicabile. TRIPKIT non vende biglietti, non prenota e non è affiliata a Ryanair.
 
-## Pubblicazione su GitHub Pages
+Fonti:
+- Ryanair public MCP documentation: https://services-api.ryanair.com/mcp-server/docs
+- Ryanair Terms of Use: https://www.ryanair.com/it/it/lp/informazioni-legali/termini-d-uso
+- Google Flights coverage: https://support.google.com/faqs/answer/2760166?hl=en
 
-Il repository utilizza GitHub Actions tramite `.github/workflows/pages.yml`. Ogni aggiornamento su `main` avvia una nuova pubblicazione.
+## Pubblicazione e installazione
 
-## Installazione su iPhone
+Il repository usa GitHub Actions per GitHub Pages. Su iPhone: apri l'indirizzo HTTPS in Safari → Condividi → Aggiungi alla schermata Home → attiva "Apri come app web".
 
-Apri l'indirizzo HTTPS in Safari → Condividi → Aggiungi alla schermata Home.
+## Limiti e privacy
 
-## Limiti della versione beta
+- I link d'invito e risposta contengono i dati inseriti nell'URL (fragment hash). Non inserire dati sanitari, documenti, password, numeri di pagamento, indirizzi di casa o altre informazioni sensibili.
+- I dati salvati localmente non sono cifrati né sincronizzati.
+- Non esistono ancora account cloud, database condiviso, chat, profili verificati, matching pubblico, notifiche push, pagamenti, prenotazioni o prezzi garantiti.
+- I voti non si aggiornano in tempo reale: l'organizzatore deve aprire i link risposta ricevuti.
+- La ricerca Ryanair live non è stata verificata end-to-end su Safari iOS e richiede verifica della compatibilità browser e dei termini/licenze prima di uso commerciale.
 
-Non ci sono ancora account cloud, database sincronizzato, chat, matching pubblico, profili verificati, notifiche push, pagamenti, prenotazioni o prezzi garantiti. Preferiti, quiz, inviti e dati salvati restano nel browser locale. Le crew card sono condivise manualmente; non ci sono utenti finti mostrati come persone reali.
+## Roadmap
 
-Non salvare password, dati di pagamento, documenti o codici QR nel wallet/backup: i dati locali non sono cifrati.
-
-## Prossimi passi
-
-1. Verificare chiamate live Ryanair su Safari iOS e Android, CORS e formati di risposta.
-2. Chiarire la licenza per uso commerciale dei dati e dei link.
-3. Misurare creazione piani, inviti condivisi, risposte ricevute e ritorno alle lezioni quotidiane.
-4. Solo dopo validazione costruire backend, account, chat, votazioni aggregate live e strumenti di moderazione/segnalazione.
-5. Integrare fonti autorizzate per transfer aeroportuali e costi extra.
+1. Testare il flusso d'invito e risposta su almeno tre dispositivi diversi.
+2. Misurare il tasso di risposta, il tempo necessario a scegliere un'opzione e quante decisioni vengono effettivamente concluse.
+3. Solo dopo validazione, aggiungere backend con sincronizzazione, account, ruoli organizzatore/partecipante e voti aggregati live.
+4. Prima di qualsiasi community pubblica, aggiungere verifica adeguata, report, blocco, moderazione, privacy e processi di sicurezza.
+5. Verificare licenze dei dati e integrare fonti autorizzate per voli e trasporti.
 
 ## Product research
 
-Vedi [PRODUCT_THESIS.md](./PRODUCT_THESIS.md) per i competitor, il gap da testare, la differenziazione e la roadmap.
+Vedi [PRODUCT_THESIS.md](./PRODUCT_THESIS.md) per i competitor, il gap da testare, la differenziazione e il piano di validazione.
